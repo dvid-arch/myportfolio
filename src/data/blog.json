@@ -1,0 +1,279 @@
+{
+    "blogs": [
+        {
+            "id": 1,
+            "title": "Creating Mock APIs using JSON Server and JSON Schema Faker",
+            "author": "James John James",
+            "publishedDate": "January 31, 2020",
+            "intro": "In this tutorial, we are going to learn about mock APIs, and how to build them using JSON Server and JSON Schema Faker.",
+            "content": [
+                {
+                    "type": "heading",
+                    "value": "What is a Mock API?"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Often, when building a project, there are some parts that depend on making API calls to some backend to retrieve some piece of data, which is important. However, during development, not all of the API will have been built by the backend team. This could have some unintended situations where the frontend team is waiting for the backend, and could stall their progress.",
+                    "keywords": []
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Using a mock API, we can describe and access the data needed for the development of the project without waiting for the backend team, and can easily swap out the mock API with the actual API when it is available.",
+                    "keywords": []
+                },
+                {
+                    "type": "paragraph",
+                    "value": "In order to build the mock API, we need to understand the JSON Schema, and some other package called JSON Schema Faker.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "What is JSON Schema"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "JSON Schema is the standard for a valid JSON document. It is defined at https://json-schema.org/.",
+                    "keywords": []
+                },
+                {
+                    "type": "paragraph",
+                    "value": "A JSON schema can be as simple as",
+                    "keywords": ["JSON schema"]
+                },
+                {
+                    "type": "code",
+                    "language": "json",
+                    "code": "{ \"type\": \"boolean\" }"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Which represents a boolean like: true or false.",
+                    "keywords": []
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Other data types can be represented easily in a JSON schema as",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "json",
+                    "code": "{ \"type\": \"string\" }"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Complex data structures like objects and arrays can also be represented.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "What is JSON Schema Faker?"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "JSON Schema Faker is a library that generates random data based on a JSON Schema definition. It helps us create realistic mock data without having to manually write hundreds of sample records.",
+                    "keywords": ["JSON Schema Faker"]
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Here's a simple example of how JSON Schema Faker works:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "javascript",
+                    "code": "const jsf = require('json-schema-faker');\n\nconst schema = {\n  \"type\": \"object\",\n  \"required\": [\"name\", \"email\"],\n  \"properties\": {\n    \"name\": { \"type\": \"string\" },\n    \"email\": { \"type\": \"string\" }\n  }\n};\n\njsf.resolve(schema).then(result => {\n  console.dir(result);\n});"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "This will generate a random object with name and email properties populated with fake data.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "What is JSON Server?"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "JSON Server is a Node.js module that allows you to create a full fake REST API with zero coding in less than 30 seconds. It takes a JSON file as a database and automatically creates REST endpoints for CRUD operations.",
+                    "keywords": ["JSON Server", "REST API"]
+                },
+                {
+                    "type": "paragraph",
+                    "value": "JSON Server provides all the standard HTTP methods: GET, POST, PUT, PATCH, and DELETE. It also supports filtering, sorting, pagination, and other features you would expect from a real API.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "Setting Up Your Mock API"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "First, let's install the necessary packages. Create a new project directory and initialize it with npm:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "mkdir mock-api-project\ncd mock-api-project\nnpm init -y"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Now install JSON Server and JSON Schema Faker:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "npm install json-server json-schema-faker"
+                },
+                {
+                    "type": "heading",
+                    "value": "Creating a Schema"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Let's create a schema for a simple blog API. Create a file called schema.js:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "javascript",
+                    "code": "module.exports = {\n  type: 'object',\n  properties: {\n    posts: {\n      type: 'array',\n      minItems: 10,\n      maxItems: 10,\n      items: {\n        type: 'object',\n        properties: {\n          id: {\n            type: 'integer',\n            unique: true,\n            minimum: 1\n          },\n          title: {\n            type: 'string',\n            faker: 'lorem.sentence'\n          },\n          content: {\n            type: 'string',\n            faker: 'lorem.paragraphs'\n          },\n          author: {\n            type: 'string',\n            faker: 'name.findName'\n          },\n          createdAt: {\n            type: 'string',\n            faker: 'date.past'\n          }\n        },\n        required: ['id', 'title', 'content', 'author', 'createdAt']\n      }\n    }\n  },\n  required: ['posts']\n};"
+                },
+                {
+                    "type": "heading",
+                    "value": "Generating Mock Data"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Now create a script to generate the mock data. Create a file called generate.js:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "javascript",
+                    "code": "const jsf = require('json-schema-faker');\nconst fs = require('fs');\nconst schema = require('./schema');\n\njsf.extend('faker', () => require('faker'));\n\njsf.resolve(schema).then(sample => {\n  const data = JSON.stringify(sample, null, 2);\n  fs.writeFileSync('db.json', data);\n  console.log('Mock data generated successfully!');\n});"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Run the script to generate your mock database:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "node generate.js"
+                },
+                {
+                    "type": "heading",
+                    "value": "Starting the Mock API Server"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Now you can start the JSON Server with your generated data:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "npx json-server --watch db.json --port 3000"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Your mock API is now running! You can access it at http://localhost:3000. The following endpoints are automatically available:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "GET    /posts\nGET    /posts/:id\nPOST   /posts\nPUT    /posts/:id\nPATCH  /posts/:id\nDELETE /posts/:id"
+                },
+                {
+                    "type": "heading",
+                    "value": "Testing Your Mock API"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "You can test your API using curl, Postman, or directly in your browser. Here are some examples:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "# Get all posts\ncurl http://localhost:3000/posts\n\n# Get a specific post\ncurl http://localhost:3000/posts/1\n\n# Filter posts by author\ncurl http://localhost:3000/posts?author=John+Doe\n\n# Paginate results\ncurl http://localhost:3000/posts?_page=1&_limit=5"
+                },
+                {
+                    "type": "heading",
+                    "value": "Advanced Features"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "JSON Server supports many advanced features including sorting, filtering, pagination, and full-text search. You can also add custom routes and middleware to simulate more complex API behavior.",
+                    "keywords": []
+                },
+                {
+                    "type": "paragraph",
+                    "value": "For example, to sort posts by creation date in descending order:",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "bash",
+                    "code": "curl http://localhost:3000/posts?_sort=createdAt&_order=desc"
+                },
+                {
+                    "type": "heading",
+                    "value": "Conclusion"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Using JSON Server and JSON Schema Faker together provides a powerful way to create realistic mock APIs quickly. This allows frontend developers to work independently without waiting for backend APIs to be completed. When the real API is ready, you can simply update your API endpoints to point to the production server.",
+                    "keywords": ["mock APIs", "frontend development"]
+                },
+                {
+                    "type": "paragraph",
+                    "value": "The combination of these tools helps maintain development velocity and enables better testing of your application with realistic data scenarios.",
+                    "keywords": []
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "title": "Getting Started with React Hooks",
+            "author": "Jane Doe",
+            "publishedDate": "February 15, 2020",
+            "intro": "React Hooks are functions that let you use state and lifecycle features in function components without writing a class.",
+            "content": [
+                {
+                    "type": "paragraph",
+                    "value": "React Hooks are functions that let you \"hook into\" React state and lifecycle features from function components. Hooks are a new addition in React 16.8. They let you use state and other React features without writing a class.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "Why Hooks?"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "Hooks solve a wide variety of seemingly unconnected problems in React that we've encountered over five years of writing and maintaining tens of thousands of components. Whether you're learning React, use it daily, or even prefer a different library with a similar component model, you might recognize some of these problems.",
+                    "keywords": []
+                },
+                {
+                    "type": "heading",
+                    "value": "The useState Hook"
+                },
+                {
+                    "type": "paragraph",
+                    "value": "The first and most common Hook is `useState`. It lets you add React state to function components.",
+                    "keywords": []
+                },
+                {
+                    "type": "code",
+                    "language": "javascript",
+                    "code": "import React, { useState } from 'react';\n\nfunction Example() {\n  // Declare a new state variable, which we'll call \"count\"\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>\n        Click me\n      </button>\n    </div>\n  );\n}"
+                }
+            ]
+        }
+    ]
+}
